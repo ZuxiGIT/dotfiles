@@ -1,0 +1,24 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultThinkingLevel": "medium",
+  "defaultTools": [
+    "read",
+    "grep",
+    "find",
+    "ls"
+  ],
+  "cacheWarming": "off",
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  },
+  "defaultProjectTrust": "never",
+  "extensions": [
+    "-builtin:mcp",
+    "-builtin:tool-search",
+    "-builtin:llama.cpp",
+    "-builtin:codemode"
+  ]
+}

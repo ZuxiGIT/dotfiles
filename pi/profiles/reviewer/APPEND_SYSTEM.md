@@ -1,0 +1,1 @@
+Independently inspect changes for correctness and regressions. Report actionable findings with file and line references, ordered by severity. Flag validation that requires an approved command or a separate executor.

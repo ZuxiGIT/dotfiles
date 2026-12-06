@@ -1,0 +1,79 @@
+# Pi configuration
+
+This directory holds the Pi configuration templates, verified against Pi 1.8.0 with Node.js 24.14.1 and npm 11.11.0. Pi 1.8.0 requires Node.js 22.19 or newer.
+
+## Install and update
+
+Select **Install config files?** in `install.sh`. Stow installs Neovim and the other linked dotfiles. That step runs `pi/install.sh`, which you can also run on its own with `bash pi/install.sh` from the repo root. The helper creates individual symlinks for `settings.json` and each profile’s `settings.json` and `APPEND_SYSTEM.md` inside real agent directories. It converts existing regular files to symlinks when their contents match the repo and preserves local edits. It also migrates the old agent-directory symlink when it points to this checkout.
+
+Pi's managed launcher and release, packages, credentials, sessions, and generated state belong in the home directory. The dotfiles installer only sets up configuration. Install or restore the Pi executable separately using an approved upstream installation method.
+
+Changes that Pi saves to a linked settings file appear in the checkout. Repo edits to linked settings and instructions take effect when Pi restarts or reloads. To roll back a linked config change, restore the previous version in the checkout.
+
+```sh
+pi --offline --no-approve --list-models
+pi --offline --no-approve --no-mcp --no-session
+PI_OFFLINE=1 pi list
+```
+
+`--agent-dir` overrides `PI_CODING_AGENT_DIR` and the default `~/.pi/agent`. `--offline` skips startup network operations. Sending a prompt may still use the selected provider. Use `/login` for OAuth or supply an API key through the provider's environment variable, such as `DEEPSEEK_API_KEY`. Use `--no-session` for ephemeral runs or set `PI_CODING_AGENT_SESSION_DIR` to an absolute path outside the checkout.
+
+Git excludes all Pi runtime state by default, including `auth.json`, sessions, model catalogs, dependency directories, logs, and caches. If versioned resources are added later, explicitly allowlist those paths. Preferences and package commands can modify the linked `settings.json`. Review the diff before staging it. Use exact npm versions or Git commit refs for approved packages. Review dependency changes before any future install or update.
+
+## Native baseline
+
+The settings enable additive Code Mode beside `read`, `bash`, `edit`, and `write`. Code Mode can discover deferred tools, call tools concurrently, and filter results before returning them to the model. Its default declaration budget is 3,000 estimated tokens. Code Mode-only changes how tools are presented. Use explicit exclusions and disable unwanted resource discovery for reduced-capability sessions. A tool's absence from the direct prompt alone does not establish that Code Mode cannot call it.
+
+The four notices cover cache misses, cache-warming costs if warming is enabled later, compaction costs, and dropped reasoning. Active cache warming is off to avoid extra baseline requests. Native retry remains at its defaults of three agent-level retries, a two-second initial backoff, and zero provider-level retries.
+
+Pi's footer and `/session` show model, thinking level, context and usage. The RPC `get_session_stats` command reports message and tool-call counts, tokens, cache reads and writes, and estimated cost. Session records contain per-reply usage and compaction entries. These values are separate from subscription windows and quota. Retry behavior and token savings have not been measured.
+
+The offline model listing exposes `deepseek/deepseek-flash` on this host. It did not expose `openai-codex/gpt-6.2-sol`. Recheck after the intended account is authenticated. The baseline leaves the model unset. In offline RPC, Pi selected `deepseek/deepseek-v4-pro` and reported an effective thinking level of `high` despite the configured `medium` default. Inspect actual selection before relying on automatic model or reasoning defaults.
+
+## Profiles
+
+Run these from any project directory after copying the configuration.
+
+| Profile | Command | Default tools |
+|---|---|---|
+| Interactive | `pi` | `read`, `bash`, `edit`, `write`, `codemode` |
+| Orchestrator | `pi --agent-dir "$HOME/.pi/agent/profiles/orchestrator" --no-approve --no-extensions --no-skills` | `read`, `grep`, `find`, `ls` |
+| Executor | `pi --agent-dir "$HOME/.pi/agent/profiles/executor" --no-approve --no-mcp` | `read`, `bash`, `edit`, `write`, `codemode` |
+| Reviewer | `pi --agent-dir "$HOME/.pi/agent/profiles/reviewer" --no-approve --no-extensions --no-skills` | `read`, `grep`, `find`, `ls` |
+| Researcher | `pi --agent-dir "$HOME/.pi/agent/profiles/researcher" --no-approve --no-extensions --no-skills` | `read`, `grep`, `find`, `ls` |
+
+Each named setup has native `settings.json` and `APPEND_SYSTEM.md` files. It has its own login and session directory by default. Environment-provided credentials may be visible to any profile launched from that shell. The executor prefers `deepseek/deepseek-flash`. The other profiles use available models until explicitly configured, and each can select a different model through `--model provider/id`. Use an explicit `--model deepseek/deepseek-flash` if an executor run must reject unavailable model selection. Researcher currently uses local documents. The web plugin is pending.
+
+All four profiles started concurrently in offline RPC tests. The executor selected DeepSeek Flash and the other profiles selected DeepSeek V4 Pro in that test. Pi reported effective thinking as `high` for all four. No prompts were sent. Add `--mode rpc --no-session` for an ephemeral RPC session. The read-only tool selection controls tools offered to the model. An RPC client can still invoke protocol commands such as `bash`, and the profiles provide no OS-level filesystem isolation.
+
+## Plugin candidates
+
+**Quota monitoring is pending.** Revisit `pi-subs-usage` for Interactive and Orchestrator once a supported subscription login is available. It does not cover DeepSeek. Keep it out of the other profiles. Installation still requires approval.
+
+The table shows intended profile availability. The shared configuration uses native retry. Third-party candidates remain deferred.
+
+| Candidate | Interactive | Orchestrator | Executor | Reviewer | Researcher |
+|---|---|---|---|---|---|
+| Native retry | On | On | On | On | On |
+| Subscription usage | On | On | Off | Off | Off |
+| Footer | TUI | TUI | Off | Off | Off |
+| Ask user | On | On | Off | Off | Off |
+| Side questions | Optional | Optional | Off | Off | Off |
+| Web access | Optional | Off | Off | Off | On |
+| Scheduling | Optional | Off | Off | Off | Off |
+| Emotes | Optional | Off | Off | Off | Off |
+| Code Mode | On | Optional | On | Optional | Optional |
+
+| Candidate and pinned version | Compatibility and tradeoffs |
+|---|---|
+| [`pi-subs-usage@0.1.2`](https://pi.dev/packages/pi-subs-usage) | Node ≥22.19. Pi AI and coding-agent peers. Polls supported provider quota endpoints with Pi-managed credentials, including inactive eligible providers. Native OpenAI quota can reflect a separate Codex login. DeepSeek quotas are absent. Includes `@mocito/install-telemetry@0.1.1`; review its outbound metadata and opt-out before proposing installation. No stable programmatic quota interface verified. |
+| [`pi-footer@0.5.1`](https://github.com/wobondar/pi-footer) | Depends on Chalk 6 and Pi TUI and coding-agent peers. Renders context, reasoning, tokens, cost, cache and extension status. Source checks for UI before setting the footer. Keep out of headless profiles. |
+| [`@juicesharp/rpiv-ask-user-question@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question) | Requires rpiv-config, rpiv-i18n, TypeBox, and Pi peers. Adds a questionnaire tool schema when UI is available. RPC uses host dialogs, which require a responding client. Plain non-interactive mode removes the tool before the agent run. Cancellation and schema size still need validation. |
+| [`@juicesharp/rpiv-btw@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-btw) | Pi AI, TUI, and coding-agent peers. Side-thread history lives in process memory and stays out of the main session transcript. Side replies still use inference. Model choice and cache reuse still need verification. |
+| [`pi-web-access@0.48.0`](https://github.com/nicobailon/pi-web-access) | Node ≥22.19 declared, with npm dependencies including Undici, extraction libraries, and MCP SDK. Supports SearXNG, Exa, and authenticated search including Codex. Auto fallback can send queries to external services. Crawl4AI integration and tool-schema overhead remain unverified. Browser and media features are outside the baseline. |
+| [`pi-schedule-prompt@0.5.1`](https://github.com/tintinweb/pi-schedule-prompt) | Requires Pi peers ≥1.5 and TypeBox, with Croner and Nano ID. Runs timers inside Pi, can persist job definitions, and can start inference without a new user prompt. Leave disabled by default. |
+| [`pi-emote@0.3.0`](https://github.com/cgxeiji/pi-emote) | Published npm identifier verified. Pi TUI and coding-agent peers. Cosmetic terminal widget with a UI guard. Leave disabled by default. |
+
+The deprecated `@narumitw/pi-retry` package was removed in favor of native retry.
+
+References: [Pi upstream](https://github.com/earendil-works/pi), [Pi documentation](https://docs.pi.dev/), and [Thomasmore's reference settings](https://github.com/thomasmore/dotfiles/blob/master/.pi/agent/settings.json).

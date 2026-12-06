@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+
 TEMP_DIRS=()
 TMP_SH=''
 
@@ -39,7 +41,7 @@ SOURCES=()
 
 # Ask which files should be sourced
 echo "Do you want $SH to source: "
-for file in shell/*; do
+for file in "$repo_dir"/shell/*; do
     if [ -f "$file" ]; then
         filename=$(basename "$file")
         if ask "${filename}?"; then
@@ -70,14 +72,17 @@ mv "$TMP_SH" "$SH"
 TMP_SH=''
 
 if ask 'Install config files?'; then
-    if [ -z "$(command -v stow &> /dev/null)" ]; then
+    if ! command -v stow >/dev/null 2>&1; then
         echo 'Stow is not installed'
-	if ask 'Install stow?'; then
-	    sudo apt install stow
-	fi
+        if ask 'Install stow?'; then
+            sudo apt install stow
+        else
+            exit 1
+        fi
     fi
     mkdir -p "$HOME/.config"
-    stow  -t "$HOME" "."
+    stow -d "$repo_dir" -t "$HOME" .
+    bash "$repo_dir/pi/install.sh"
 fi
 
 # Install neovim v0.11.5
