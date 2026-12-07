@@ -11,3 +11,4 @@ lazy-lock.json
 /pi/profiles/*/*
 !/pi/profiles/*/settings.json
 !/pi/profiles/*/APPEND_SYSTEM.md
+!/pi/profiles/researcher/web-search.example.json

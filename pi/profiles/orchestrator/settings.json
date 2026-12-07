@@ -20,5 +20,8 @@
     "-builtin:tool-search",
     "-builtin:llama.cpp",
     "-builtin:codemode"
+  ],
+  "packages": [
+    "npm:@juicesharp/rpiv-ask-user-question@2.16.0"
   ]
 }

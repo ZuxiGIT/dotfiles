@@ -36,13 +36,13 @@ Run these from any project directory after copying the configuration.
 
 | Profile | Command | Default tools |
 |---|---|---|
-| Interactive | `pi` | `read`, `bash`, `edit`, `write`, `codemode` |
-| Orchestrator | `pi --agent-dir "$HOME/.pi/agent/profiles/orchestrator" --no-approve --no-extensions --no-skills` | `read`, `grep`, `find`, `ls` |
+| Interactive | `pi` | `read`, `bash`, `edit`, `write`, `codemode`, `ask_user_question` |
+| Orchestrator | `pi --agent-dir "$HOME/.pi/agent/profiles/orchestrator" --no-approve --no-mcp --no-skills` | `read`, `grep`, `find`, `ls`, `ask_user_question` |
 | Executor | `pi --agent-dir "$HOME/.pi/agent/profiles/executor" --no-approve --no-mcp` | `read`, `bash`, `edit`, `write`, `codemode` |
 | Reviewer | `pi --agent-dir "$HOME/.pi/agent/profiles/reviewer" --no-approve --no-extensions --no-skills` | `read`, `grep`, `find`, `ls` |
-| Researcher | `pi --agent-dir "$HOME/.pi/agent/profiles/researcher" --no-approve --no-extensions --no-skills` | `read`, `grep`, `find`, `ls` |
+| Researcher | `pi --agent-dir "$HOME/.pi/agent/profiles/researcher" --no-approve --no-mcp --no-skills` | `read`, `grep`, `find`, `ls`, `web_search`, `fetch_content` |
 
-Each named setup has native `settings.json` and `APPEND_SYSTEM.md` files. It has its own login and session directory by default. Environment-provided credentials may be visible to any profile launched from that shell. The executor prefers `deepseek/deepseek-flash`. The other profiles use available models until explicitly configured, and each can select a different model through `--model provider/id`. Use an explicit `--model deepseek/deepseek-flash` if an executor run must reject unavailable model selection. Researcher currently uses local documents. The web plugin is pending.
+Each named setup has native `settings.json` and `APPEND_SYSTEM.md` files. It has its own login and session directory by default. Environment-provided credentials may be visible to any profile launched from that shell. The executor prefers `deepseek/deepseek-flash`. The other profiles use available models until explicitly configured, and each can select a different model through `--model provider/id`. Use an explicit `--model deepseek/deepseek-flash` if an executor run must reject unavailable model selection. Researcher also uses `pi-web-access@0.48.0` for DuckDuckGo search and direct HTTP retrieval. The installer seeds its home `web-search.json` from the secret-free template when the file is missing. Keep credentials and any machine-specific edits in the home copy.
 
 All four profiles started concurrently in offline RPC tests. The executor selected DeepSeek Flash and the other profiles selected DeepSeek V4 Pro in that test. Pi reported effective thinking as `high` for all four. No prompts were sent. Add `--mode rpc --no-session` for an ephemeral RPC session. The read-only tool selection controls tools offered to the model. An RPC client can still invoke protocol commands such as `bash`, and the profiles provide no OS-level filesystem isolation.
 
@@ -50,7 +50,7 @@ All four profiles started concurrently in offline RPC tests. The executor select
 
 **Quota monitoring is pending.** Revisit `pi-subs-usage` for Interactive and Orchestrator once a supported subscription login is available. It does not cover DeepSeek. Keep it out of the other profiles. Installation still requires approval.
 
-The table shows intended profile availability. The shared configuration uses native retry. Third-party candidates remain deferred.
+The table shows intended profile availability. The shared configuration uses native retry. Researcher web access and question dialogs for Interactive and Orchestrator are enabled. Other third-party candidates remain deferred.
 
 | Candidate | Interactive | Orchestrator | Executor | Reviewer | Researcher |
 |---|---|---|---|---|---|
@@ -59,7 +59,7 @@ The table shows intended profile availability. The shared configuration uses nat
 | Footer | TUI | TUI | Off | Off | Off |
 | Ask user | On | On | Off | Off | Off |
 | Side questions | Optional | Optional | Off | Off | Off |
-| Web access | Optional | Off | Off | Off | On |
+| Web access | Off | Off | Off | Off | On |
 | Scheduling | Optional | Off | Off | Off | Off |
 | Emotes | Optional | Off | Off | Off | Off |
 | Code Mode | On | Optional | On | Optional | Optional |
@@ -68,9 +68,9 @@ The table shows intended profile availability. The shared configuration uses nat
 |---|---|
 | [`pi-subs-usage@0.1.2`](https://pi.dev/packages/pi-subs-usage) | Node ≥22.19. Pi AI and coding-agent peers. Polls supported provider quota endpoints with Pi-managed credentials, including inactive eligible providers. Native OpenAI quota can reflect a separate Codex login. DeepSeek quotas are absent. Includes `@mocito/install-telemetry@0.1.1`; review its outbound metadata and opt-out before proposing installation. No stable programmatic quota interface verified. |
 | [`pi-footer@0.5.1`](https://github.com/wobondar/pi-footer) | Depends on Chalk 6 and Pi TUI and coding-agent peers. Renders context, reasoning, tokens, cost, cache and extension status. Source checks for UI before setting the footer. Keep out of headless profiles. |
-| [`@juicesharp/rpiv-ask-user-question@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question) | Requires rpiv-config, rpiv-i18n, TypeBox, and Pi peers. Adds a questionnaire tool schema when UI is available. RPC uses host dialogs, which require a responding client. Plain non-interactive mode removes the tool before the agent run. Cancellation and schema size still need validation. |
+| [`@juicesharp/rpiv-ask-user-question@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question) | Installed for Interactive and Orchestrator with `@juicesharp/rpiv-config@2.16.0`. Pi supplies TypeBox and its host libraries. The optional localization package is absent. Offline tests with mocked RPC dialogs passed for selection, cancellation, and no-UI behavior. A live Paseo Orchestrator smoke test created a structured question and returned the selected answer to Pi through the daemon. The graphical dialog was not inspected. |
 | [`@juicesharp/rpiv-btw@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-btw) | Pi AI, TUI, and coding-agent peers. Side-thread history lives in process memory and stays out of the main session transcript. Side replies still use inference. Model choice and cache reuse still need verification. |
-| [`pi-web-access@0.48.0`](https://github.com/nicobailon/pi-web-access) | Node ≥22.19 declared, with npm dependencies including Undici, extraction libraries, and MCP SDK. Supports SearXNG, Exa, and authenticated search including Codex. Auto fallback can send queries to external services. Crawl4AI integration and tool-schema overhead remain unverified. Browser and media features are outside the baseline. |
+| [`pi-web-access@0.48.0`](https://github.com/nicobailon/pi-web-access) | Node ≥22.19 declared, with npm dependencies including Undici, extraction libraries, and MCP SDK. Installed for Researcher. Search sends queries to DuckDuckGo only. Page retrieval uses direct HTTP. Hosted fallback, browser cookies, media processing, and automatic model-generated page answers are disabled. |
 | [`pi-schedule-prompt@0.5.1`](https://github.com/tintinweb/pi-schedule-prompt) | Requires Pi peers ≥1.5 and TypeBox, with Croner and Nano ID. Runs timers inside Pi, can persist job definitions, and can start inference without a new user prompt. Leave disabled by default. |
 | [`pi-emote@0.3.0`](https://github.com/cgxeiji/pi-emote) | Published npm identifier verified. Pi TUI and coding-agent peers. Cosmetic terminal widget with a UI guard. Leave disabled by default. |
 

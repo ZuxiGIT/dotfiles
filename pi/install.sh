@@ -38,6 +38,11 @@ function install_pi_config() {
         mkdir -p "$profile_dir"
         link_pi_config "$repo_dir/pi/profiles/$profile/settings.json" "$profile_dir/settings.json"
         link_pi_config "$repo_dir/pi/profiles/$profile/APPEND_SYSTEM.md" "$profile_dir/APPEND_SYSTEM.md"
+
+        if [ "$profile" = researcher ] &&
+            [ ! -e "$profile_dir/web-search.json" ] && [ ! -L "$profile_dir/web-search.json" ]; then
+            cp -- "$repo_dir/pi/profiles/researcher/web-search.example.json" "$profile_dir/web-search.json"
+        fi
     done
 }
 

@@ -20,5 +20,8 @@
     "-builtin:tool-search",
     "-builtin:llama.cpp",
     "-builtin:codemode"
+  ],
+  "packages": [
+    "npm:pi-web-access@0.48.0"
   ]
 }

@@ -1,0 +1,56 @@
+{
+  "provider": "duckduckgo",
+  "webSearch": {
+    "allowedProviders": [
+      "duckduckgo"
+    ]
+  },
+  "fetchRouting": {
+    "providers": [
+      "http"
+    ],
+    "allowRemoteHostedProviders": false
+  },
+  "fetch": {
+    "allowedModes": [
+      "readable",
+      "raw"
+    ]
+  },
+  "toolActivation": "eager",
+  "tools": {
+    "sourceCheck": {
+      "enabled": false
+    },
+    "getSearchContent": {
+      "enabled": false
+    }
+  },
+  "commands": {
+    "curator": {
+      "enabled": false
+    },
+    "google-account": {
+      "enabled": false
+    }
+  },
+  "allowBrowserCookies": false,
+  "githubClone": {
+    "enabled": false
+  },
+  "githubPrIssue": {
+    "enabled": false
+  },
+  "image": {
+    "enabled": false
+  },
+  "youtube": {
+    "enabled": false
+  },
+  "video": {
+    "enabled": false
+  },
+  "pdf": {
+    "enabled": false
+  }
+}
