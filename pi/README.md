@@ -32,11 +32,11 @@ The offline model listing exposes `deepseek/deepseek-flash` on this host. It did
 
 ## Profiles
 
-Run these from any project directory after copying the configuration.
+Run these from any project directory after linking the configuration.
 
 | Profile | Command | Default tools |
 |---|---|---|
-| Interactive | `pi` | `read`, `bash`, `edit`, `write`, `codemode`, `ask_user_question` |
+| Interactive | `pi` | `read`, `bash`, `edit`, `write`, `codemode`, `ask_user_question`, `schedule_prompt` |
 | Orchestrator | `pi --agent-dir "$HOME/.pi/agent/profiles/orchestrator" --no-approve --no-mcp --no-skills` | `read`, `grep`, `find`, `ls`, `ask_user_question` |
 | Executor | `pi --agent-dir "$HOME/.pi/agent/profiles/executor" --no-approve --no-mcp` | `read`, `bash`, `edit`, `write`, `codemode` |
 | Reviewer | `pi --agent-dir "$HOME/.pi/agent/profiles/reviewer" --no-approve --no-extensions --no-skills` | `read`, `grep`, `find`, `ls` |
@@ -50,7 +50,7 @@ All four profiles started concurrently in offline RPC tests. The executor select
 
 **Subscription quota monitoring** is installed for terminal Pi. Run `pi auth login openai-codex` to connect a ChatGPT account for Codex quota, then select an `openai-codex` model and use `/subs-usage refresh` if needed. The monitor shows Codex quota. Pi’s separate `openai` sign-in does not have its own quota reading in this plugin.
 
-The table shows intended profile availability. The shared configuration uses native retry. Researcher web access, question dialogs for Interactive and Orchestrator, and terminal side questions and quota monitoring are enabled. Other third-party candidates remain deferred.
+The table shows intended profile availability. The shared configuration uses native retry. Researcher web access, question dialogs for Interactive and Orchestrator, and terminal side questions, quota monitoring, and prompt scheduling are enabled. Other third-party candidates remain deferred.
 
 | Candidate | Interactive | Orchestrator | Executor | Reviewer | Researcher |
 |---|---|---|---|---|---|
@@ -60,7 +60,7 @@ The table shows intended profile availability. The shared configuration uses nat
 | Ask user | On | On | Off | Off | Off |
 | Side questions | Terminal only | Off | Off | Off | Off |
 | Web access | Off | Off | Off | Off | On |
-| Scheduling | Optional | Off | Off | Off | Off |
+| Scheduling | Terminal only | Off | Off | Off | Off |
 | Emotes | Optional | Off | Off | Off | Off |
 | Code Mode | On | Optional | On | Optional | Optional |
 
@@ -71,7 +71,7 @@ The table shows intended profile availability. The shared configuration uses nat
 | [`@juicesharp/rpiv-ask-user-question@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question) | Installed for Interactive and Orchestrator with `@juicesharp/rpiv-config@2.16.0`. Pi supplies TypeBox and its host libraries. The optional localization package is absent. Offline tests with mocked RPC dialogs passed for selection, cancellation, and no-UI behavior. A live Paseo Orchestrator smoke test created a structured question and returned the selected answer to Pi through the daemon. The graphical dialog was not inspected. |
 | [`@juicesharp/rpiv-btw@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-btw) | Installed for interactive Pi. Run `/btw <question>` in terminal Pi, including a Paseo terminal pane. It uses the current model and keeps side-thread history in memory, outside the main transcript. Paseo agent tabs use RPC, which cannot render its overlay. Registration was verified without inference. |
 | [`pi-web-access@0.48.0`](https://github.com/nicobailon/pi-web-access) | Node ≥22.19 declared, with npm dependencies including Undici, extraction libraries, and MCP SDK. Installed for Researcher. Search sends queries to DuckDuckGo only. Page retrieval uses direct HTTP. Hosted fallback, browser cookies, media processing, and automatic model-generated page answers are disabled. |
-| [`pi-schedule-prompt@0.5.1`](https://github.com/tintinweb/pi-schedule-prompt) | Requires Pi peers ≥1.5 and TypeBox, with Croner and Nano ID. Runs timers inside Pi, can persist job definitions, and can start inference without a new user prompt. Leave disabled by default. |
+| [`pi-schedule-prompt@0.5.1`](https://github.com/tintinweb/pi-schedule-prompt) | Enabled for terminal Pi with `croner@10.0.1` and `nanoid@5.1.16`. Use `/schedule-prompt` to inspect or manage jobs. By default jobs send a follow-up to their originating Pi session and fire only while it is open. Avoid registering the same job in Pi and Paseo. Offline tool and command checks passed without scheduling a run. |
 | [`pi-emote@0.3.0`](https://github.com/cgxeiji/pi-emote) | Published npm identifier verified. Pi TUI and coding-agent peers. Cosmetic terminal widget with a UI guard. Leave disabled by default. |
 
 The deprecated `@narumitw/pi-retry` package was removed in favor of native retry.
