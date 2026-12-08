@@ -12,6 +12,9 @@
     "reasoningDrops": true
   },
   "packages": [
-    "npm:@juicesharp/rpiv-ask-user-question@2.16.0"
-  ]
+    "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
+    "npm:@juicesharp/rpiv-btw@2.16.0",
+    "npm:pi-subs-usage@0.1.2"
+  ],
+  "enableInstallTelemetry": false
 }

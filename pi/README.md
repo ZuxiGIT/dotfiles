@@ -48,17 +48,17 @@ All four profiles started concurrently in offline RPC tests. The executor select
 
 ## Plugin candidates
 
-**Quota monitoring is pending.** Revisit `pi-subs-usage` for Interactive and Orchestrator once a supported subscription login is available. It does not cover DeepSeek. Keep it out of the other profiles. Installation still requires approval.
+**Subscription quota monitoring** is installed for terminal Pi. Run `pi auth login openai-codex` to connect a ChatGPT account for Codex quota, then select an `openai-codex` model and use `/subs-usage refresh` if needed. The monitor shows Codex quota. Pi’s separate `openai` sign-in does not have its own quota reading in this plugin.
 
-The table shows intended profile availability. The shared configuration uses native retry. Researcher web access and question dialogs for Interactive and Orchestrator are enabled. Other third-party candidates remain deferred.
+The table shows intended profile availability. The shared configuration uses native retry. Researcher web access, question dialogs for Interactive and Orchestrator, and terminal side questions and quota monitoring are enabled. Other third-party candidates remain deferred.
 
 | Candidate | Interactive | Orchestrator | Executor | Reviewer | Researcher |
 |---|---|---|---|---|---|
 | Native retry | On | On | On | On | On |
-| Subscription usage | On | On | Off | Off | Off |
+| Subscription usage | Terminal only | Off | Off | Off | Off |
 | Footer | TUI | TUI | Off | Off | Off |
 | Ask user | On | On | Off | Off | Off |
-| Side questions | Optional | Optional | Off | Off | Off |
+| Side questions | Terminal only | Off | Off | Off | Off |
 | Web access | Off | Off | Off | Off | On |
 | Scheduling | Optional | Off | Off | Off | Off |
 | Emotes | Optional | Off | Off | Off | Off |
@@ -66,10 +66,10 @@ The table shows intended profile availability. The shared configuration uses nat
 
 | Candidate and pinned version | Compatibility and tradeoffs |
 |---|---|
-| [`pi-subs-usage@0.1.2`](https://pi.dev/packages/pi-subs-usage) | Node ≥22.19. Pi AI and coding-agent peers. Polls supported provider quota endpoints with Pi-managed credentials, including inactive eligible providers. Native OpenAI quota can reflect a separate Codex login. DeepSeek quotas are absent. Includes `@mocito/install-telemetry@0.1.1`; review its outbound metadata and opt-out before proposing installation. No stable programmatic quota interface verified. |
+| [`pi-subs-usage@0.1.2`](https://pi.dev/packages/pi-subs-usage) | Installed for terminal Pi with `@mocito/install-telemetry@0.1.1`. Install telemetry is disabled. Polls supported quota endpoints with Pi-managed credentials. DeepSeek and Paseo RPC sessions are outside its coverage. Offline extension loading passed on Pi 1.8.0. A live quota read requires a supported login. |
 | [`pi-footer@0.5.1`](https://github.com/wobondar/pi-footer) | Depends on Chalk 6 and Pi TUI and coding-agent peers. Renders context, reasoning, tokens, cost, cache and extension status. Source checks for UI before setting the footer. Keep out of headless profiles. |
 | [`@juicesharp/rpiv-ask-user-question@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question) | Installed for Interactive and Orchestrator with `@juicesharp/rpiv-config@2.16.0`. Pi supplies TypeBox and its host libraries. The optional localization package is absent. Offline tests with mocked RPC dialogs passed for selection, cancellation, and no-UI behavior. A live Paseo Orchestrator smoke test created a structured question and returned the selected answer to Pi through the daemon. The graphical dialog was not inspected. |
-| [`@juicesharp/rpiv-btw@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-btw) | Pi AI, TUI, and coding-agent peers. Side-thread history lives in process memory and stays out of the main session transcript. Side replies still use inference. Model choice and cache reuse still need verification. |
+| [`@juicesharp/rpiv-btw@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-btw) | Installed for interactive Pi. Run `/btw <question>` in terminal Pi, including a Paseo terminal pane. It uses the current model and keeps side-thread history in memory, outside the main transcript. Paseo agent tabs use RPC, which cannot render its overlay. Registration was verified without inference. |
 | [`pi-web-access@0.48.0`](https://github.com/nicobailon/pi-web-access) | Node ≥22.19 declared, with npm dependencies including Undici, extraction libraries, and MCP SDK. Installed for Researcher. Search sends queries to DuckDuckGo only. Page retrieval uses direct HTTP. Hosted fallback, browser cookies, media processing, and automatic model-generated page answers are disabled. |
 | [`pi-schedule-prompt@0.5.1`](https://github.com/tintinweb/pi-schedule-prompt) | Requires Pi peers ≥1.5 and TypeBox, with Croner and Nano ID. Runs timers inside Pi, can persist job definitions, and can start inference without a new user prompt. Leave disabled by default. |
 | [`pi-emote@0.3.0`](https://github.com/cgxeiji/pi-emote) | Published npm identifier verified. Pi TUI and coding-agent peers. Cosmetic terminal widget with a UI guard. Leave disabled by default. |
