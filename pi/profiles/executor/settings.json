@@ -22,5 +22,9 @@
     "-builtin:llama.cpp"
   ],
   "defaultProvider": "deepseek",
-  "defaultModel": "deepseek-flash"
+  "defaultModel": "deepseek-flash",
+  "enableInstallTelemetry": false,
+  "packages": [
+    "npm:pi-subs-usage@0.1.2"
+  ]
 }

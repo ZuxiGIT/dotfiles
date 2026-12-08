@@ -15,7 +15,16 @@
     "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
     "npm:@juicesharp/rpiv-btw@2.16.0",
     "npm:pi-subs-usage@0.1.2",
-    "npm:pi-schedule-prompt@0.5.1"
+    "npm:pi-schedule-prompt@0.5.1",
+    "npm:pi-footer@0.5.1"
   ],
-  "enableInstallTelemetry": false
+  "enableInstallTelemetry": false,
+  "lastChangelogVersion": "1.8.0",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-subs-usage@0.1.2\",\"scope\":\"user\"}": "0.1.2",
+    "{\"source\":\"npm:pi-schedule-prompt@0.5.1\",\"scope\":\"user\"}": "0.5.1",
+    "{\"source\":\"npm:pi-footer@0.5.1\",\"scope\":\"user\"}": "0.5.1"
+  },
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.2-sol"
 }

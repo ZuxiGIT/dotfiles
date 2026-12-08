@@ -8,7 +8,7 @@ Select **Install config files?** in `install.sh`. Stow installs Neovim and the o
 
 Pi's managed launcher and release, packages, credentials, sessions, and generated state belong in the home directory. The dotfiles installer only sets up configuration. Install or restore the Pi executable separately using an approved upstream installation method.
 
-Changes that Pi saves to a linked settings file appear in the checkout. Repo edits to linked settings and instructions take effect when Pi restarts or reloads. To roll back a linked config change, restore the previous version in the checkout.
+Changes that Pi saves to a linked settings file appear in the checkout. The installer also links `pi-footer.json` into the Interactive agent's `extensions/` directory. Repo edits to linked settings and instructions take effect when Pi restarts or reloads. To roll back a linked config change, restore the previous version in the checkout.
 
 ```sh
 pi --offline --no-approve --list-models
@@ -28,7 +28,7 @@ The four notices cover cache misses, cache-warming costs if warming is enabled l
 
 Pi's footer and `/session` show model, thinking level, context and usage. The RPC `get_session_stats` command reports message and tool-call counts, tokens, cache reads and writes, and estimated cost. Session records contain per-reply usage and compaction entries. These values are separate from subscription windows and quota. Retry behavior and token savings have not been measured.
 
-The offline model listing exposes `deepseek/deepseek-flash` on this host. It did not expose `openai-codex/gpt-6.2-sol`. Recheck after the intended account is authenticated. The baseline leaves the model unset. In offline RPC, Pi selected `deepseek/deepseek-v4-pro` and reported an effective thinking level of `high` despite the configured `medium` default. Inspect actual selection before relying on automatic model or reasoning defaults.
+Interactive Pi defaults to `openai-codex/gpt-6.2-sol`. The local model listing confirmed availability after Codex sign-in. The offline model list also includes `deepseek/deepseek-flash`. Inspect actual model selection and reasoning when testing a profile.
 
 ## Profiles
 
@@ -39,7 +39,7 @@ Run these from any project directory after linking the configuration.
 | Interactive | `pi` | `read`, `bash`, `edit`, `write`, `codemode`, `ask_user_question`, `schedule_prompt` |
 | Orchestrator | `pi --agent-dir "$HOME/.pi/agent/profiles/orchestrator" --no-approve --no-mcp --no-skills` | `read`, `grep`, `find`, `ls`, `ask_user_question` |
 | Executor | `pi --agent-dir "$HOME/.pi/agent/profiles/executor" --no-approve --no-mcp` | `read`, `bash`, `edit`, `write`, `codemode` |
-| Reviewer | `pi --agent-dir "$HOME/.pi/agent/profiles/reviewer" --no-approve --no-extensions --no-skills` | `read`, `grep`, `find`, `ls` |
+| Reviewer | `pi --agent-dir "$HOME/.pi/agent/profiles/reviewer" --no-approve --no-mcp --no-skills` | `read`, `grep`, `find`, `ls` |
 | Researcher | `pi --agent-dir "$HOME/.pi/agent/profiles/researcher" --no-approve --no-mcp --no-skills` | `read`, `grep`, `find`, `ls`, `web_search`, `fetch_content` |
 
 Each named setup has native `settings.json` and `APPEND_SYSTEM.md` files. It has its own login and session directory by default. Environment-provided credentials may be visible to any profile launched from that shell. The executor prefers `deepseek/deepseek-flash`. The other profiles use available models until explicitly configured, and each can select a different model through `--model provider/id`. Use an explicit `--model deepseek/deepseek-flash` if an executor run must reject unavailable model selection. Researcher also uses `pi-web-access@0.48.0` for DuckDuckGo search and direct HTTP retrieval. The installer seeds its home `web-search.json` from the secret-free template when the file is missing. Keep credentials and any machine-specific edits in the home copy.
@@ -48,15 +48,15 @@ All four profiles started concurrently in offline RPC tests. The executor select
 
 ## Plugin candidates
 
-**Subscription quota monitoring** is installed for terminal Pi. Run `pi auth login openai-codex` to connect a ChatGPT account for Codex quota, then select an `openai-codex` model and use `/subs-usage refresh` if needed. The monitor shows Codex quota. Pi’s separate `openai` sign-in does not have its own quota reading in this plugin.
+**Subscription quota monitoring** is installed for all five profiles. It displays quota when a profile runs in terminal Pi with a supported login. Run `pi auth login openai-codex` for Interactive, or set `PI_CODING_AGENT_DIR` to the target profile directory before running that command. Select an `openai-codex` model and use `/subs-usage refresh` if needed. The separate `openai` sign-in does not have its own quota reading in this plugin. Use Paseo’s built-in Usage view for host-wide Codex quota.
 
-The table shows intended profile availability. The shared configuration uses native retry. Researcher web access, question dialogs for Interactive and Orchestrator, and terminal side questions, quota monitoring, and prompt scheduling are enabled. Other third-party candidates remain deferred.
+The shared configuration uses native retry. The customizable footer is installed for Interactive Pi. Emotes remain deferred.
 
 | Candidate | Interactive | Orchestrator | Executor | Reviewer | Researcher |
 |---|---|---|---|---|---|
 | Native retry | On | On | On | On | On |
-| Subscription usage | Terminal only | Off | Off | Off | Off |
-| Footer | TUI | TUI | Off | Off | Off |
+| Subscription usage | Terminal only | Terminal only | Terminal only | Terminal only | Terminal only |
+| Footer | Terminal only | Off | Off | Off | Off |
 | Ask user | On | On | Off | Off | Off |
 | Side questions | Terminal only | Off | Off | Off | Off |
 | Web access | Off | Off | Off | Off | On |
@@ -66,8 +66,8 @@ The table shows intended profile availability. The shared configuration uses nat
 
 | Candidate and pinned version | Compatibility and tradeoffs |
 |---|---|
-| [`pi-subs-usage@0.1.2`](https://pi.dev/packages/pi-subs-usage) | Installed for terminal Pi with `@mocito/install-telemetry@0.1.1`. Install telemetry is disabled. Polls supported quota endpoints with Pi-managed credentials. DeepSeek and Paseo RPC sessions are outside its coverage. Offline extension loading passed on Pi 1.8.0. A live quota read requires a supported login. |
-| [`pi-footer@0.5.1`](https://github.com/wobondar/pi-footer) | Depends on Chalk 6 and Pi TUI and coding-agent peers. Renders context, reasoning, tokens, cost, cache and extension status. Source checks for UI before setting the footer. Keep out of headless profiles. |
+| [`pi-subs-usage@0.1.2`](https://pi.dev/packages/pi-subs-usage) | Installed for all profiles with `@mocito/install-telemetry@0.1.1`. Install telemetry is disabled in each profile. Polls supported quota endpoints with Pi-managed credentials. DeepSeek and Paseo RPC sessions are outside its coverage. Offline extension loading passed on Pi 1.8.0. Live Codex quota appeared in the Interactive footer without sending a prompt. Other profiles require their own supported login for live quota. |
+| [`pi-footer@0.5.1`](https://github.com/wobondar/pi-footer) | Installed for Interactive Pi with `chalk@6.0.1`. Uses the default layout with [Thomasmore's subscription quota widget](https://github.com/thomasmore/dotfiles/blob/master/.pi/agent/extensions/pi-footer.json) after context usage. Quota appears inline when available, and its duplicate status row entry is hidden. Use `/footer` to customize it. |
 | [`@juicesharp/rpiv-ask-user-question@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question) | Installed for Interactive and Orchestrator with `@juicesharp/rpiv-config@2.16.0`. Pi supplies TypeBox and its host libraries. The optional localization package is absent. Offline tests with mocked RPC dialogs passed for selection, cancellation, and no-UI behavior. A live Paseo Orchestrator smoke test created a structured question and returned the selected answer to Pi through the daemon. The graphical dialog was not inspected. |
 | [`@juicesharp/rpiv-btw@2.16.0`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-btw) | Installed for interactive Pi. Run `/btw <question>` in terminal Pi, including a Paseo terminal pane. It uses the current model and keeps side-thread history in memory, outside the main transcript. Paseo agent tabs use RPC, which cannot render its overlay. Registration was verified without inference. |
 | [`pi-web-access@0.48.0`](https://github.com/nicobailon/pi-web-access) | Node ≥22.19 declared, with npm dependencies including Undici, extraction libraries, and MCP SDK. Installed for Researcher. Search sends queries to DuckDuckGo only. Page retrieval uses direct HTTP. Hosted fallback, browser cookies, media processing, and automatic model-generated page answers are disabled. |

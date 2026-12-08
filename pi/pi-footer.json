@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "preset": "default",
+  "separator": "dot",
+  "iconMode": "emoji",
+  "extensionStatusRow": { "hiddenKeys": ["pi-subs-usage"] },
+  "lines": [
+    [
+      { "type": "model-provider" },
+      { "type": "thinking-level" },
+      { "type": "text-verbosity" },
+      { "type": "context-length" },
+      { "type": "external-status", "options": { "externalStatusKey": "pi-subs-usage", "hideWhenEmpty": true } },
+      { "type": "git-branch" },
+      { "type": "git-diff", "options": { "gitDiffMode": "compact" } },
+      { "type": "cost" },
+      { "type": "total-time" }
+    ]
+  ]
+}

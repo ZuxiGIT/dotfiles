@@ -20,5 +20,9 @@
     "-builtin:tool-search",
     "-builtin:llama.cpp",
     "-builtin:codemode"
+  ],
+  "enableInstallTelemetry": false,
+  "packages": [
+    "npm:pi-subs-usage@0.1.2"
   ]
 }

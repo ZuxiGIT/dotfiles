@@ -3,6 +3,7 @@ lazy-lock.json
 # Pi writes credentials and runtime state alongside settings.
 /pi/*
 !/pi/settings.json
+!/pi/pi-footer.json
 !/pi/README.md
 !/pi/install.sh
 !/pi/profiles/

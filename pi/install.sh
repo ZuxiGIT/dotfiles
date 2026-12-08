@@ -29,6 +29,8 @@ function install_pi_config() {
 
     mkdir -p "$agent_dir"
     link_pi_config "$repo_dir/pi/settings.json" "$agent_dir/settings.json"
+    mkdir -p "$agent_dir/extensions"
+    link_pi_config "$repo_dir/pi/pi-footer.json" "$agent_dir/extensions/pi-footer.json"
     for profile in orchestrator executor reviewer researcher; do
         profile_dir="$agent_dir/profiles/$profile"
         if [ -L "$profile_dir" ]; then
